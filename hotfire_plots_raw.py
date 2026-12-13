@@ -3,12 +3,12 @@ import os
 import matplotlib.pyplot as plt
 import numpy as np
 
-OUT_DIR = 'data/hotfire_plots_raw_full/'
-TIME_START = 0
-TIME_END = 72
+OUT_DIR = 'data/r2s_26/hotfire_plots_raw_full/3/'
+TIME_START = 6
+TIME_END = 10
 
 #Open the H5 file in read mode
-with h5py.File('data/Aberdeen_5_HOTFIRE.h5', 'r') as file:
+with h5py.File('data/r2s_26/Aberdeen_3-Hotfire.h5', 'r') as file:
 
     keys = list(file['channels'].keys())
 

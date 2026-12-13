@@ -1,0 +1,6 @@
+speed,total_force,force_payload,normal_force_payload,friction_force_payload,force_launch_vehicle,normal_force_launch_vehicle,friction_force_launch_vehicle
+50,5.1104,0.875,0.0710,0.804,4.2351,1.497,2.738
+100,21.042,2.609,0.230,3.309,17.434,6.090,11.344
+150,47.82,8.263,0.712,7.522,39.577,13.748,25.806
+200,85.091,14.802,1.399,13.404,70.289,24.533,45.756
+250,132.544,23.175,2.536,20.639,109.370,38.813,70.556

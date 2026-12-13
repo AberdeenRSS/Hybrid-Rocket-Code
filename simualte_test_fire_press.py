@@ -12,7 +12,7 @@ from nitrous_engine_sim.result_helper import get_running_results
 # Load the test data
 
 OUT_DIR = 'output/hotfire_sims/'
-TYPE = 'VAPOUR' #  'LIQUID'
+TYPE = 'VAPOUR'  #'LIQUID'#
 TIME_START = 50.5
 TIME_END = 72   
 NITROUS_CUTOFF = 60
@@ -55,14 +55,17 @@ nitrous_engine_sim.load_default_engine(engine, 'Nitrous_HDPE')
 #Engine Andrew
 
 engine.ox_tank_volume = 0.8/1000
+
+# engine.ox_initial_tank_ullage = 1e6
+
 engine.ox_orifice_number = 2
 engine.ox_orifice_diameter = 0.001
 
 engine.fuel_orifice_number = 0
 
-# a_0 = 0.000116
+a_0 = 0.00007
 
-# engine.regression_a = a_0
+engine.regression_a = a_0
 # engine.regression_n = 0.35 # 0.336
 # engine.regression_m = 0
 
@@ -138,7 +141,8 @@ while i < MAX_ITERATIONS:
         rr = nitrous_engine_sim.get_running_results(engine)
         rr['ox_tank_pressure'] = engine.ox_tank_pressure_bar
         rr['ox_mdot_tank_outflow'] = engine.ox_mdot_tank_outflow
-        rr['isp'] = (engine.thrust/rr['nozzle_mass_flowrate'])/10
+        isp_v = engine.thrust/rr['nozzle_mass_flowrate'] if rr['nozzle_mass_flowrate'] > 0 else 0
+        rr['isp'] = (isp_v)/10
         rr['ox_density'] = rho
         res.append(rr)
 
@@ -171,101 +175,119 @@ print(f'Oxidizer spent: {total_ox_mass_spent:.3f}kg')
 print(f'Engine specific impulse: {np.average(df["isp"]):.2f}')
 
 
-# plt.figure(figsize=(18,18))
-# plt.subplot(3, 3, 1)
+plt.figure(figsize=(18,18))
+plt.subplot(3, 3, 1)
 
-# plt.title('Mass flow rates')
-# plt.plot(df['time'], df['total_inflow']*1000, label='Total inflow')
-# plt.plot(df['time'], df['nozzle_mass_flowrate']*1000, label='Nozzle')
-# plt.plot(df['time'], df['ox_mdot_tank_outflow']*1000, label='Oxidizer')
+plt.title('Mass flow rates')
+plt.plot(df['time'], df['total_inflow']*1000, label='Total inflow')
+plt.plot(df['time'], df['nozzle_mass_flowrate']*1000, label='Nozzle')
+plt.plot(df['time'], df['ox_mdot_tank_outflow']*1000, label='Oxidizer')
 
-# plt.legend()
-# plt.xlabel('Time (s)')
-# plt.ylabel('Mass flow (g/s)')
+plt.legend()
+plt.xlabel('Time (s)')
+plt.ylabel('Mass flow (g/s)')
 
-# plt.subplot(3, 3, 2)
+plt.subplot(3, 3, 2)
 
-# plt.title('Thrust')
-# plt.plot(df['time'], df['thrust'])
-# plt.xlabel('Time (s)')
-# plt.ylabel('Force (N)')
+plt.title('Thrust')
+plt.plot(df['time'], df['thrust'])
+plt.xlabel('Time (s)')
+plt.ylabel('Force (N)')
 
-# plt.subplot(3, 3, 3)
+plt.subplot(3, 3, 3)
 
-# plt.title('Chamber pressure')
-# plt.plot(df['time'], df['chamber_pressure_bar'], label='Chamber pressure')
-# plt.xlabel('Time (s)')
-# plt.ylabel('Pressure (bar)')
+plt.title('Chamber pressure')
+plt.plot(df['time'], df['chamber_pressure_bar'], label='Chamber pressure')
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (bar)')
 
-# plt.subplot(3, 3, 4)
+plt.subplot(3, 3, 4)
 
-# plt.title('Nozzile exit pressure')
-# plt.plot(df['time'], df['nozzle_exit_pressure']/1e5)
-# plt.xlabel('Time (s)')
-# plt.ylabel('Pressure (bar)')
+plt.title('Nozzile exit pressure')
+plt.plot(df['time'], df['nozzle_exit_pressure']/1e5)
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (bar)')
 
-# plt.subplot(3, 3, 5)
+plt.subplot(3, 3, 5)
 
-# plt.title('Fuel grain hole size')
-# plt.plot(df['time'], df['centre_port_radius'])
-# plt.xlabel('Time (s)')
-# plt.ylabel('Radius (m)')
+plt.title('Fuel grain hole size')
+plt.plot(df['time'], df['centre_port_radius'])
+plt.xlabel('Time (s)')
+plt.ylabel('Radius (m)')
 
-# plt.subplot(3, 3, 6)
+plt.subplot(3, 3, 6)
 
-# plt.title('Pressure (Experimental)')
-# plt.plot(time, pressure_values)
-# plt.xlabel('Time (s)')
-# plt.ylabel('Pressure (bar)')
+plt.title('Pressure (Experimental)')
+plt.plot(time, pressure_values)
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (bar)')
 
-# plt.subplot(3, 3, 7)
+plt.subplot(3, 3, 7)
 
-# plt.title('Oxydizer to fuel ratio')
-# plt.plot(df['time'], 1/df['fuel_to_ox_ratio'])
-# plt.xlabel('Time (s)')
-# plt.ylabel('O/F ratio')
+plt.title('Oxydizer to fuel ratio')
+plt.plot(df['time'], 1/df['fuel_to_ox_ratio'])
+plt.xlabel('Time (s)')
+plt.ylabel('O/F ratio')
 
-# plt.subplot(3, 3, 8)
+plt.subplot(3, 3, 8)
 
-# plt.title('Isp')
-# plt.plot(df['time'], df['isp'])
-# plt.xlabel('Time (s)')
-# plt.ylabel('Isp (s)')
+plt.title('Isp')
+plt.plot(df['time'], df['isp'])
+plt.xlabel('Time (s)')
+plt.ylabel('Isp (s)')
 
-# plt.subplot(3, 3, 9)
+plt.subplot(3, 3, 9)
 
-# plt.title('Nitrous Temperature (Experimental)')
-# plt.plot(time, temp_values)
-# plt.xlabel('Time (s)')
-# plt.ylabel('T (K)')
+plt.title('Nitrous Temperature (Experimental)')
+plt.plot(time, temp_values)
+plt.xlabel('Time (s)')
+plt.ylabel('T (K)')
 
-# os.makedirs(OUT_DIR, exist_ok=True)
-# plt.savefig(f'{OUT_DIR}/pressure_{TYPE}.png', dpi=300, bbox_inches='tight')
-# plt.clf()
+os.makedirs(OUT_DIR, exist_ok=True)
+plt.savefig(f'{OUT_DIR}/pressure_{TYPE}.png', dpi=300, bbox_inches='tight')
+plt.clf()
+
+plt.figure(figsize=(9,6))
+
+plt.plot(time, thrust_values, '-', label='Experimental')
+plt.plot(df['time'], df['thrust'], '.', label='Simulated')
+plt.xlabel('Time (s)')
+plt.ylabel('Thrust (N)')
+plt.legend()
+plt.title('Thrust')
+plt.savefig(f'{OUT_DIR}/pressure_{TYPE}_thrust.png', dpi=300, bbox_inches='tight')
+plt.clf()
+plt.close()
 
 plt.figure(figsize=(9,6))
 
 
-# plt.plot(time, thrust_values, '-', label='Experimental')
-# plt.plot(df['time'], df['thrust'], '.', label='Simulated')
-# plt.xlabel('Time (s)')
-# plt.ylabel('Thrust (N)')
-# plt.legend()
-# plt.title('Thrust')
-# plt.savefig(f'{OUT_DIR}/pressure_{TYPE}_thrust.png', dpi=300, bbox_inches='tight')
-# plt.clf()
+plt.plot(time, chamber_pressure_values, '-', label='Experimental')
+plt.plot(df['time'], df['chamber_pressure_bar'], '.', label='Simulated')
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (Bar)')
+plt.legend()
+plt.title('Chamber pressure')
+plt.savefig(f'{OUT_DIR}/pressure_{TYPE}_pressure.png', dpi=300, bbox_inches='tight')
+plt.clf()
+plt.close()
 
-# plt.plot(time, chamber_pressure_values, '-', label='Experimental')
-# plt.plot(df['time'], df['chamber_pressure_bar'], '.', label='Simulated')
-# plt.xlabel('Time (s)')
-# plt.ylabel('Pressure (Bar)')
-# plt.legend()
-# plt.title('Chamber pressure')
-# plt.savefig(f'{OUT_DIR}/pressure_{TYPE}_pressure.png', dpi=300, bbox_inches='tight')
-# plt.clf()
+plt.figure(figsize=(9,6))
+
 
 plt.plot(df['time'], df['ox_density'])
 plt.xlabel('Time (s)')
 plt.ylabel('Density (kg/m^3)')
 plt.title('Nitrous density')
 plt.savefig(f'{OUT_DIR}/pressure_{TYPE}_density.png', dpi=300, bbox_inches='tight')
+plt.clf()
+plt.close()
+
+plt.figure(figsize=(9,6))
+
+
+plt.plot(df['time'], df['isp'])
+plt.xlabel('Time (s)')
+plt.ylabel('Isp (s)')
+plt.title('Isp vs. time')
+plt.savefig(f'{OUT_DIR}/pressure_{TYPE}_isp.png', dpi=300, bbox_inches='tight')

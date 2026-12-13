@@ -113,7 +113,7 @@ hdpe_res, hdpe_total_impulse, total_thrust = simulate(engine, MAX_ITERATIONS)
 
 # Paraffin
 engine = Cengines()
-engine.load_prop('./data/L_Nitrous_S_Paraffin.propep', 'L_CUSTOM_S_CUSTOM')
+engine.load_prop('./data/L_Nitrous_S_Paraffin.propep', 'L_Nitrous_S_CUSTOM')
 assign_engine_parameters(engine, engine_parameters)
 set_engine_geometry(engine)
 

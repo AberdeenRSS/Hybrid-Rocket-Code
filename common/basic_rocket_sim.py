@@ -20,9 +20,9 @@ class RocketSim():
 
     thrust: float | Callable[[tuple], float]
 
-    rocket_cross_section: float
+    rocket_cross_section: float | None
 
-    coefficient_of_drag: float | Callable[[float], float]
+    coefficient_of_drag: float | Callable[[float], float] | None
     '''
     Drag coefficient. Expects constant value or function returning cd for
     at a specific mach number M
@@ -33,6 +33,8 @@ class RocketSim():
     Air temperature. Expects constant value or function returning cd for
     at an altitude h
     '''
+
+    drag: float | Callable[[float], float] | None
 
     air_density: Callable[[float], float]
 
@@ -65,10 +67,16 @@ class RocketSim():
 
         mach_number = v_old/speed_of_sound
 
-        cd = self.coefficient_of_drag(mach_number) if callable(self.coefficient_of_drag) else self.coefficient_of_drag 
+        if self.drag is None:
 
-        # Apply air resistance
-        drag = 1/2 * air_density * v_old * v_old * cd * self.rocket_cross_section
+            cd = self.coefficient_of_drag(mach_number) if callable(self.coefficient_of_drag) else self.coefficient_of_drag 
+
+            # Apply air resistance
+            drag = 1/2 * air_density * v_old * v_old * cd * self.rocket_cross_section
+
+        else:
+
+            drag = self.drag(mach_number) if callable(self.drag) else self.drag
 
         acceleration += -drag/m_old if v_old > 0 else drag/m_old
 
@@ -103,4 +111,4 @@ class RocketSim():
             t, pos, v, m, thrust, mach_number = self.simulate_step(dt, t, pos, v, m, mach_number)
             thrusts.append(thrust)
 
-        return np.column_stack([np.array(times), np.array(positions), np.array(velocities),np.array( masses), np.array(thrusts)])
+        return np.column_stack([np.array(times), np.array(positions), np.array(velocities),np.array(masses), np.array(thrusts)])

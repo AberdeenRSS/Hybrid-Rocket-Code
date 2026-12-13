@@ -1,0 +1,169 @@
+version = 1.3;
+name = "r2s";
+info = "";
+generalOptions : 
+{
+  multiphase = true;
+  ions = true;
+  flowSeparation = true;
+};
+combustionChamberConditions : 
+{
+  pressure : 
+  {
+    value = 50.0;
+    unit = "bar";
+  };
+};
+nozzleFlow : 
+{
+  calculateNozzleFlow = true;
+  nozzleInletConditions : 
+  {
+    massFlux : 
+    {
+      value = 1.75;
+      unit = "kg/(m2-s)";
+    };
+  };
+  nozzleExitConditions : 
+  {
+    pressure : 
+    {
+      value = 1.0;
+      unit = "atm";
+    };
+  };
+  efficiencies : 
+  {
+    nozzleHalfAngle = 15.0;
+  };
+  nozzleStations = ( );
+};
+propellant : 
+{
+  mixture : 
+  {
+    species = ( 
+      {
+        name = "N2";
+        massFraction = 0.4758;
+        T : 
+        {
+          value = 2969.0;
+          unit = "K";
+        };
+        p : 
+        {
+          value = 50.0;
+          unit = "bar";
+        };
+      }, 
+      {
+        name = "CO";
+        massFraction = 0.2183;
+        T : 
+        {
+          value = 2969.0;
+          unit = "K";
+        };
+        p : 
+        {
+          value = 50.0;
+          unit = "bar";
+        };
+      }, 
+      {
+        name = "H2O";
+        massFraction = 0.1452;
+        T : 
+        {
+          value = 2969.0;
+          unit = "K";
+        };
+        p : 
+        {
+          value = 50.0;
+          unit = "bar";
+        };
+      }, 
+      {
+        name = "H2";
+        massFraction = 0.0837;
+        T : 
+        {
+          value = 2969.0;
+          unit = "K";
+        };
+        p : 
+        {
+          value = 50.0;
+          unit = "bar";
+        };
+      }, 
+      {
+        name = "CO2";
+        massFraction = 0.049;
+        T : 
+        {
+          value = 2969.0;
+          unit = "K";
+        };
+        p : 
+        {
+          value = 50.0;
+          unit = "bar";
+        };
+      }, 
+      {
+        name = "H";
+        massFraction = 0.0145;
+        T : 
+        {
+          value = 2969.0;
+          unit = "K";
+        };
+        p : 
+        {
+          value = 50.0;
+          unit = "bar";
+        };
+      }, 
+      {
+        name = "HO(CO)2OH";
+        massFraction = 0.0103;
+        T : 
+        {
+          value = 2969.0;
+          unit = "K";
+        };
+        p : 
+        {
+          value = 50.0;
+          unit = "bar";
+        };
+      }, 
+      {
+        name = "NO";
+        massFraction = 0.0032;
+        T : 
+        {
+          value = 2969.0;
+          unit = "K";
+        };
+        p : 
+        {
+          value = 50.0;
+          unit = "bar";
+        };
+      } );
+  };
+};
+engineSize : 
+{
+  chambersNo = 1;
+};
+propelantFeedSystem : 
+{
+  estimateDryMass = false;
+};

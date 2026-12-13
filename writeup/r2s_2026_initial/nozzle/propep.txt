@@ -1,0 +1,52 @@
+Run 23 of 28
+   Code                                   WEIGHT     D-H  DENS     COMPOSITION
+      0 NITROUS OXIDE                     85.037     443  0.07140   2 N    1 O  
+      0 PETROLEUM JELLY                   14.963    -161  0.00001  72 C  130 H  
+ 
+THE PROPELLANT DENSITY IS  0.00007 LB/CU-IN OR   0.0018 GM/CC
+THE TOTAL PROPELLANT WEIGHT IS  100.0000 GRAMS
+ 
+NUMBER OF GRAM ATOMS OF EACH ELEMENT PRESENT IN INGREDIENTS
+ 
+    1.953327 H 
+    1.081843 C 
+    3.863915 N 
+    1.931957 O 
+ 
+****************************CHAMBER RESULTS FOLLOW   *****************************
+  T(K)  T(F)  P(ATM)   P(PSI) ENTHALPY  ENTROPY   CP/CV    GAS   RT/V
+  3265  5418    44.56   655.00    35.26   243.77  1.2538  4.054   10.991
+ 
+SPECIFIC HEAT (MOLAR) OF GAS AND TOTAL =     9.813     9.816 
+NUMBER MOLS GAS AND CONDENSED =     4.054    0.000
+
+ 1.925747e+000 N2         8.836335e-001 CO         5.876880e-001 H2O        3.386037e-001 H2        
+ 1.981184e-001 CO2        5.870042e-002 H          4.184262e-002 HO         1.229348e-002 NO        
+ 4.268866e-003 O          2.930755e-003 O2         3.381790e-005 CHO        2.802768e-005 N         
+ 1.815662e-005 NH3        1.747763e-005 HO2        1.117443e-005 NHO        1.114960e-005 NH2       
+ 8.504807e-006 NH         7.925484e-006 CNH        3.264626e-006 N2O        2.314214e-006 CNHO      
+  2.04052E-06 NO2         2.04052E-06 NO2       
+
+THE MOLECULAR WEIGHT OF THE MIXTURE IS    24.667
+
+****************************EXHAUST RESULTS FOLLOW   *****************************
+  T(K)  T(F)  P(ATM)   P(PSI) ENTHALPY  ENTROPY   CP/CV    GAS   RT/V
+  1613  2443     1.00    14.70   -37.17   243.77  1.2746  3.990    0.251
+ 
+SPECIFIC HEAT (MOLAR) OF GAS AND TOTAL =     9.223     9.223 
+NUMBER MOLS GAS AND CONDENSED =     3.990    0.000
+
+ 1.931934e+000 N2         7.706154e-001 CO         5.389268e-001 H2O        4.376623e-001 H2        
+ 3.111785e-001 CO2        8.204163e-005 H          4.619474e-006 NH3        4.206643e-006 HO        
+
+THE MOLECULAR WEIGHT OF THE MIXTURE IS    25.060
+
+ **********PERFORMANCE:  FROZEN ON FIRST LINE, SHIFTING ON SECOND LINE**********
+
+ IMPULSE   IS EX      T*      P*      C*    ISP*  OPT-EX  D-ISP      A*M   EX-T
+   245.3  1.2677    2880   24.58  5188.2            5.78    0.5  0.24624   1464
+   251.1  1.2106    2969   25.06  5280.3   204.5    6.02    0.5  0.25062   1613
+
+  --------------------------------------------------------------------------------
+
+(From Nitrous/petro jelly run in NitrousEngineSim)

@@ -42,13 +42,15 @@ rocket_radius = 0.08
 
 rocket_cross_section = math.pi*rocket_radius**2
     
-rocket_no_throttle = RocketSim(20, 22, 213, 3500, rocket_cross_section, drag_model, air_temp_model, air_density_model)
+rocket_no_throttle = RocketSim(25, 22, 213, 5000, rocket_cross_section, drag_model, air_temp_model,  None, air_density_model)
 no_throttle_result = rocket_no_throttle.simulate_to_impact(0.01)
 
 # rocket_throttle = RocketSim(20, 25, 220, make_dynamic_thrust_model(2000, 0.6, 10000), rocket_cross_section, drag_model, air_temp_model, air_density_model)
 # throttle_result = rocket_throttle.simulate_to_impact(0.01)
 
 print(f'Max altitude: {np.max(np.array(no_throttle_result[:, 1]))}')
+
+print(f'Max speed: {np.max(no_throttle_result[:, 2])/330:.2f}m/s')
 
 plt.figure(figsize=(12, 8))
 

@@ -17,7 +17,7 @@ def set_engine_geometry(engine):
     engine.ox_tank_volume = 30/1000
     engine.ox_initial_temp_C = 20
     engine.ox_orifice_number = 30
-    engine.ox_orifice_diameter = 0.0007*2
+    engine.ox_orifice_diameter = 0.0009*2
 
     engine.ox_feed_model = 1;
 
@@ -37,6 +37,8 @@ def set_engine_geometry(engine):
     engine.nozzle_throat_rdot = 0
     engine.nozzle_area_ratio = 6
     engine.nozzle_throat_diameter = 0.011*2
+    engine.solid_propellant_density = 900
+
 
 # Prepare sim
 def prepare_sim(engine,dt):
@@ -87,80 +89,77 @@ def simulate(engine, MAX_ITERATIONS):
     return df, total_impulse, total_thrust
 
 charge_len = np.linspace(0.15, 0.5, 40)
-isp_shani = list()
-isp_stanford = list()
-isp_stanford_c = list()
 
 
-for l in charge_len:
 
-    # Pure Paraffin 
-    # Shani Sisi et. al. 
-    engine = Cengines()
-    engine.load_prop('./data/L_Nitrous_S_Paraffin.propep', 'L_CUSTOM_S_CUSTOM')
-    assign_engine_parameters(engine, engine_parameters)
-    set_engine_geometry(engine)
+regression_rates = [
+    ('Shani Sisi & Alon Gany (a=0.104mm/s n=0.67)',         0.000104,       0.67,   0),
+    ('Eric Dorian et. al. (a=0.210mm/s n=0.5)',             0.000155,       0.5,    0),
+    ('Anthony McCormick et. al. (a=0.155mm/s n=0.5)',       0.00021,        0.5,    0),
+    # ('A. C. Karp and E. T. Jens (a=0.0781mm/s n=0.545)',    0.0000781,      0.5,    0),
+]
 
-    engine.solid_propellant_density = 900
-    engine.regression_a = 0.000104 
-    engine.regression_n = 0.67
-    engine.regression_m = 0
+isp_values = np.zeros((len(regression_rates), len(charge_len)))
+thrust = np.zeros((len(regression_rates), len(charge_len)))
+mdot = np.zeros((len(regression_rates), len(charge_len)))
 
-    engine.charge_length = l
-    engine.pre_comb_chamber_length = 0.6 - l
+i = 0
+for _, a, n, m in regression_rates:
+    j = 0
+    for l in charge_len:
 
-    prepare_sim(engine, DT)
-    res, impulse, thrust = simulate(engine, MAX_ITERATIONS)
+        engine = Cengines()
+        engine.load_prop('./data/L_Nitrous_S_Paraffin.propep', 'L_Nitrous_S_CUSTOM')
+        assign_engine_parameters(engine, engine_parameters)
+        set_engine_geometry(engine)
 
-    isp_shani.append(engine.average_ISP)
+        engine.regression_a = a
+        engine.regression_n = n
+        engine.regression_m = m
+
+        engine.charge_length = l
+        engine.pre_comb_chamber_length = 0.6 - l
+
+        prepare_sim(engine, DT)
+        res, total_impulse, total_thrust = simulate(engine, MAX_ITERATIONS)
+
+        isp_values[i, j] = engine.average_ISP
+        thrust[i, j] = np.average(res['thrust'])
+        mdot[i, j] = np.average(res['nozzle_mass_flowrate'])
 
 
-    # --------
+        j += 1
+    i += 1
 
-    engine2 = Cengines()
-    engine2.load_prop('./data/L_Nitrous_S_Paraffin.propep', 'L_CUSTOM_S_CUSTOM')
-    assign_engine_parameters(engine2, engine_parameters)
-    set_engine_geometry(engine2)
-
-    engine2.solid_propellant_density = 900
-    engine2.regression_a = 0.000155
-    engine2.regression_n = 0.5
-    engine2.regression_m = 0
-
-    engine2.charge_length = l
-    engine2.pre_comb_chamber_length = 0.6 - l
-
-    prepare_sim(engine2, DT)
-    res, impulse, thrust = simulate(engine2, MAX_ITERATIONS)
-
-    isp_stanford.append(engine2.average_ISP)
-
-    # --------
-
-    engine3 = Cengines()
-    engine3.load_prop('./data/L_Nitrous_S_Paraffin.propep', 'L_CUSTOM_S_CUSTOM')
-    assign_engine_parameters(engine3, engine_parameters)
-    set_engine_geometry(engine3)
-
-    engine3.solid_propellant_density = 900
-    engine3.regression_a = 0.00021
-    engine3.regression_n = 0.5
-    engine3.regression_m = 0
-
-    engine3.charge_length = l
-    engine3.pre_comb_chamber_length = 0.6 - l
-
-    prepare_sim(engine3, DT)
-    res, impulse, thrust = simulate(engine3, MAX_ITERATIONS)
-
-    isp_stanford_c.append(engine3.average_ISP)
-
-plt.plot(charge_len*1000, isp_shani, label='Shani Sisi & Alon Gany (a=0.104mm/s n=0.67)')
-plt.plot(charge_len*1000, isp_stanford, label='Anthony McCormick et. al. (a=0.155mm/s n=0.5)')
-plt.plot(charge_len*1000, isp_stanford_c, label='Shani Sisi & Alon Gany (a=0.210mm/s n=0.5)')
+i = 0
+for title, _, _, _ in regression_rates:
+    plt.plot(charge_len*1000, isp_values[i, :], label=title)
+    i += 1
 
 plt.xlabel('Fuel grain length (mm)')
 plt.ylabel('Isp (s)')
 plt.legend()
+plt.savefig('./output/r2s_2026/len_vs_isp', bbox_inches='tight')
+plt.close()
 
-plt.savefig('./output/r2s_2026/shani_length_opt', bbox_inches='tight')
+i = 0
+for title, _, _, _ in regression_rates:
+    plt.plot(charge_len*1000, thrust[i, :]/1000, label=title)
+    i += 1
+
+plt.xlabel('Fuel grain length (mm)')
+plt.ylabel('Thrust (kN)')
+plt.legend()
+plt.savefig('./output/r2s_2026/len_vs_thrust', bbox_inches='tight')
+plt.close()
+
+i = 0
+for title, _, _, _ in regression_rates:
+    plt.plot(charge_len*1000, mdot[i, :], label=title)
+    i += 1
+
+plt.xlabel('Fuel grain length (mm)')
+plt.ylabel('Nozzle mdot (kg/s)')
+plt.legend()
+plt.savefig('./output/r2s_2026/len_vs_nozzle_mdot', bbox_inches='tight')
+plt.close()
